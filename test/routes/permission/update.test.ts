@@ -7,7 +7,7 @@ import { ErrorMessage, SuccessMessage } from "@/common/enum/response-message"
 import { db } from "@/db"
 import { permissions, userPermissions, users } from "@/db/schema"
 import { decryptResponse } from "@/utils/decrypt-response"
-import { redis } from "@/utils/services/redis"
+import { redis } from "@/test/support/redis"
 
 const API_URL = `${config.API_URL}:${config.PORT}`
 

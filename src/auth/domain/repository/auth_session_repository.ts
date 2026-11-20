@@ -19,7 +19,6 @@ export type AuthSessionRepositoryService = {
     store: (
         userId: UserId,
         session: AuthSession,
-        lockName: string,
     ) => Effect.Effect<boolean, AuthSessionError>
 }
 

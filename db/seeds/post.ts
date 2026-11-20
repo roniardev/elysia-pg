@@ -1,6 +1,7 @@
 import { faker } from "@faker-js/faker"
 import * as schema from "@/db/schema"
 import type { SeedDatabase } from "@/db/seeds/seed_database"
+import { userSeedRefs } from "@/db/seeds/user"
 
 export async function runPostsSeed(database: SeedDatabase) {
     const start = Date.now()
@@ -9,7 +10,7 @@ export async function runPostsSeed(database: SeedDatabase) {
     for (let i = 0; i < 8; i++) {
         data.push({
             title: faker.lorem.sentence(10),
-            userId: "01JM71SE4S1SHAW7YGS6SWQC2H",
+            userId: userSeedRefs.member.id,
             id: `01JMBPST${String(i).padStart(18, "0")}`,
             status: faker.helpers.arrayElement(["draft", "published"]),
             tags: "random",

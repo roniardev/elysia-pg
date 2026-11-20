@@ -37,20 +37,22 @@ export const makeAuthSessionLayer = (
         try: () => cache.get(`${userId}:refreshToken`),
         catch: sessionError("getRefresh"),
     }),
-    store: (userId, session, lockName) => Effect.tryPromise({
+    store: (userId, session) => Effect.tryPromise({
         try: async () => {
-            const result = await locks.createLock(lockName).run(async () => {
-                await cache.set(`${userId}:refreshToken`, session.refreshToken)
-                await cache.expire(
-                    `${userId}:refreshToken`,
-                    configuration.REFRESH_TOKEN_EXPIRE_TIME,
-                )
-                await cache.set(`${userId}:accessToken`, session.accessToken)
-                await cache.expire(
-                    `${userId}:accessToken`,
-                    configuration.ACCESS_TOKEN_EXPIRE_TIME,
-                )
-            })
+            const result = await locks.createLock(`${userId}:session`).run(
+                async () => {
+                    await cache.set(`${userId}:refreshToken`, session.refreshToken)
+                    await cache.expire(
+                        `${userId}:refreshToken`,
+                        configuration.REFRESH_TOKEN_EXPIRE_TIME,
+                    )
+                    await cache.set(`${userId}:accessToken`, session.accessToken)
+                    await cache.expire(
+                        `${userId}:accessToken`,
+                        configuration.ACCESS_TOKEN_EXPIRE_TIME,
+                    )
+                },
+            )
             return result[0]
         },
         catch: sessionError("store"),

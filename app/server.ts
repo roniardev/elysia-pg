@@ -4,7 +4,7 @@ import { serverTiming } from "@elysia/server-timing"
 import { openapi } from "@elysia/openapi"
 import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-proto"
 import { BatchSpanProcessor } from "@opentelemetry/sdk-trace-node"
-import { Elysia, NotFound, ValidationError } from "elysia"
+import { Elysia, InternalServerError, NotFound, ValidationError } from "elysia"
 import { compression } from "@/app/compression"
 import { config } from "@/app/config"
 import type { GeneralResponse } from "@/common/model/general-response"
@@ -99,7 +99,7 @@ export const app = new Elysia({
             }
         }
 
-        if (error instanceof Error && error.message === "Internal Server Error") {
+        if (error instanceof InternalServerError) {
             return {
                 status: false,
                 message: "Internal Server Error",

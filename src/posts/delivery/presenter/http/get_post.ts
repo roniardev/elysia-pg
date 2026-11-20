@@ -4,29 +4,31 @@ import { PostPermission } from "@/common/enum/permissions"
 import { SuccessMessage } from "@/common/enum/response-message"
 import { ResponseSuccessStatus } from "@/common/enum/response-status"
 import { runService } from "@/src/general/run_service"
-import { readAuthStore, requirePermission } from "@/src/authorization/delivery/require_permission"
+import {
+    readAuthStore,
+    requirePermission,
+} from "@/src/authorization/delivery/require_permission"
 import { getPostModel } from "@/src/posts/delivery/dto/post_request"
 import { PostUsecase } from "@/src/posts/domain/usecase"
 
 export const getPost = new Elysia()
     .use(getPostModel)
     .use(requirePermission(PostPermission.READ_POST, { scope: true }))
-    .get("/post/:id", {
-        params: "getPostModel",
-    }, async ({ params, set, store }) => {
-        const path = "posts.read.usecase"
-        const { userId, scope } = readAuthStore(store)
+    .get(
+        "/post/:id",
+        {
+            params: "getPostModel",
+        },
+        async ({ params, set, store }) => {
+            const { userId, scope } = readAuthStore(store)
 
-        return runService(
-            PostUsecase.get(params.id, userId, scope),
-            {
+            return runService(PostUsecase.get(params.id, userId, scope), {
                 set,
-                path,
                 success: {
                     message: SuccessMessage.POST_READ,
                     status: ResponseSuccessStatus.OK,
                     data: (result) => result,
                 },
-            },
-        )
-    })
+            })
+        },
+    )

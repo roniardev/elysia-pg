@@ -10,10 +10,9 @@ export const updatePermission = async (
     locks: Locks,
     id: string,
     param: PermissionUpdate,
-    lockOwner: string,
 ) => {
     const result = await locks
-        .createLock(`${lockOwner}:update-permission`)
+        .createLock(`${id}:update-permission`)
         .run(async () => {
             await database
                 .update(permissions)

@@ -5,11 +5,8 @@ import {
     runApplicationEffect,
 } from "@/app/runtime"
 import type { SuccessMessage } from "@/common/enum/response-message"
-import {
-    toApplicationErrorResponse,
-} from "@/src/general/delivery/application_error_response"
+import { toApplicationErrorResponse } from "@/src/general/delivery/application_error_response"
 import type { ApplicationError } from "@/src/general/domain/application_error"
-import { handleResponse } from "@/utils/handle-response"
 
 export const runService = async <
     Data,
@@ -18,7 +15,6 @@ export const runService = async <
     effect: Effect.Effect<Data, ApplicationError, Requirements>,
     options: {
         set: { status?: number | string }
-        path: string
         success: {
             message: SuccessMessage
             status: number
@@ -29,28 +25,26 @@ export const runService = async <
         }
     },
 ) => {
-    const { set, path, success } = options
+    const { set, success } = options
     const result = await runApplicationEffect(Effect.result(effect))
 
     if (result._tag === "Failure") {
         const response = toApplicationErrorResponse(result.failure)
 
-        return handleResponse({
+        set.status = response.status
+
+        return {
+            status: false,
             message: response.message,
-            callback: () => {
-                set.status = response.status
-            },
-            path,
-        })
+        }
     }
 
-    return handleResponse({
+    set.status = success.status
+
+    return {
+        status: true,
         message: success.message,
-        callback: () => {
-            set.status = success.status
-        },
         data: success.data?.(result.success),
-        attributes: success.attributes?.(result.success),
-        path,
-    })
+        ...success.attributes?.(result.success),
+    }
 }

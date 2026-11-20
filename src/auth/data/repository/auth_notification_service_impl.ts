@@ -15,7 +15,7 @@ export const makeAuthNotificationLayer = (
     sendPasswordReset: (email, userId, token) => Effect.tryPromise({
         try: async () => {
             await locks
-                .createLock(`${email}:forgot-password:${userId}:sendEmail`)
+                .createLock(`${userId}:forgot-password`)
                 .run(async () => {
                     await sendEmail(
                         email,

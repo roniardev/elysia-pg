@@ -1,11 +1,10 @@
 import { config } from "@/app/config"
 import type { GeneralResponse } from "@/common/model/general-response"
-import Crypto from "@/utils/crypto"
+import { encrypt } from "@/utils/crypto"
 
 export const encryptResponse = (response: GeneralResponse) => {
     if (!config.IS_ENCRYPT_RESPONSE) return response
     if (!response.data) return
-    // biome-ignore lint/suspicious/noExplicitAny: reflect-json data has unknown shape until encrypted
     const responseData: any = {
         data: response.data,
     }
@@ -19,7 +18,7 @@ export const encryptResponse = (response: GeneralResponse) => {
         }
     }
 
-    const encryptedData = Crypto.encrypt(JSON.stringify(responseData))
+    const encryptedData = encrypt(JSON.stringify(responseData))
 
     return {
         status: response.status,

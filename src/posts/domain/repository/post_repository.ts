@@ -35,8 +35,7 @@ export type PostRepositoryService = {
         param: CreatePostRecord,
     ) => Effect.Effect<CreatedPost, PostRepositoryError>
     deletePost: (
-        post: Post,
-        lockOwner: string,
+        id: PostId,
     ) => Effect.Effect<void, PostRepositoryError>
     getPostById: (
         id: PostId,
@@ -51,9 +50,8 @@ export type PostRepositoryService = {
         scope: PostScope,
     ) => Effect.Effect<PostWithUser[], PostRepositoryError>
     updatePost: (
-        post: Post,
+        id: PostId,
         param: UpdatePostParam,
-        lockOwner: string,
     ) => Effect.Effect<UpdatedPost | null, PostRepositoryError>
 }
 

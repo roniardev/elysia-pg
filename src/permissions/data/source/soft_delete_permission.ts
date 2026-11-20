@@ -8,10 +8,9 @@ export const deletePermission = (
     database: Database,
     locks: Locks,
     id: string,
-    lockOwner: string,
 ) =>
     locks
-        .createLock(`${lockOwner}:delete-permission`)
+        .createLock(`${id}:delete-permission`)
         .run(async () => {
             await database
                 .update(permissions)

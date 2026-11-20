@@ -1,6 +1,8 @@
 import { Clock, Effect } from "effect"
 
 import { verifyEmailTemplate } from "@/common/email-templates/verify-email"
+import { EMAIL_TOKEN_TTL_MS } from "@/src/auth/domain/entity/auth"
+import { AuthTokens } from "@/src/auth/domain/repository/auth_token_service"
 import {
     applicationError,
     ApplicationErrorCode,
@@ -13,7 +15,6 @@ import {
     type PermissionId as PermissionIdType,
 } from "@/src/general/domain/entity_id"
 import { EmailSender } from "@/src/general/service/email_sender"
-import { EmailTokenSigner } from "@/src/general/service/email_token_signer"
 import { FrontendConfig } from "@/src/general/service/frontend_config"
 import { IdGenerator } from "@/src/general/service/id_generator"
 import { PasswordHasher } from "@/src/general/service/password_hasher"
@@ -44,7 +45,7 @@ export const createUserUsecase = (param: CreateUserParam) =>
         const idGenerator = yield* IdGenerator
         const passwordHasher = yield* PasswordHasher
         const repository = yield* UserRepository
-        const tokenSigner = yield* EmailTokenSigner
+        const authTokens = yield* AuthTokens
 
         const existingUser = yield* repository.getActiveUserByEmail(param.email)
         yield* requireAvailableEmail(existingUser)
@@ -61,7 +62,7 @@ export const createUserUsecase = (param: CreateUserParam) =>
         let emailVerification: CreateUserRecord["emailVerification"]
 
         if (!emailVerified) {
-            emailToken = yield* tokenSigner.sign(id).pipe(
+            emailToken = yield* authTokens.sign(id, "emailVerification").pipe(
                 Effect.mapError(() =>
                     applicationError(
                         ApplicationErrorCode
@@ -83,7 +84,7 @@ export const createUserUsecase = (param: CreateUserParam) =>
             emailVerification = {
                 id: tokenId,
                 hashedToken,
-                expiresAt: new Date(now + 1000 * 60 * 60),
+                expiresAt: new Date(now + EMAIL_TOKEN_TTL_MS),
             }
         }
 

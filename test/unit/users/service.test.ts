@@ -1,13 +1,13 @@
 import { describe, expect, test } from "bun:test"
 import { Effect } from "effect"
 
+import { AuthTokens } from "@/src/auth/domain/repository/auth_token_service"
 import { ApplicationErrorCode } from "@/src/general/domain/application_error"
 import {
     UserId,
     type UserId as UserIdType,
 } from "@/src/general/domain/entity_id"
 import { EmailSender } from "@/src/general/service/email_sender"
-import { EmailTokenSigner } from "@/src/general/service/email_token_signer"
 import { FrontendConfig } from "@/src/general/service/frontend_config"
 import { IdGenerator } from "@/src/general/service/id_generator"
 import { PasswordHasher } from "@/src/general/service/password_hasher"
@@ -77,8 +77,9 @@ describe("UserService", () => {
                         sentTo = to
                     }),
             }),
-            Effect.provideService(EmailTokenSigner, {
+            Effect.provideService(AuthTokens, {
                 sign: () => Effect.succeed("signed-token"),
+                verify: () => Effect.succeed(UserId("01ARZ3NDEKTSV4RRFFQ69G5FAV")),
             }),
             Effect.provideService(FrontendConfig, {
                 url: "https://example.com",
@@ -119,8 +120,9 @@ describe("UserService", () => {
             Effect.provideService(EmailSender, {
                 send: () => Effect.void,
             }),
-            Effect.provideService(EmailTokenSigner, {
+            Effect.provideService(AuthTokens, {
                 sign: () => Effect.succeed("signed-token"),
+                verify: () => Effect.succeed(UserId("01ARZ3NDEKTSV4RRFFQ69G5FAV")),
             }),
             Effect.provideService(FrontendConfig, {
                 url: "https://example.com",

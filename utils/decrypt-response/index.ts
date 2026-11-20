@@ -1,4 +1,4 @@
-import Crypto from "@/utils/crypto"
+import { decrypt } from "@/utils/crypto"
 
 export type DecryptedResponse<T> = {
     data: T
@@ -14,7 +14,7 @@ export const decryptResponse = <T>(
     response: string,
 ): DecryptedResponse<T> | undefined => {
     if (!response) return
-    const decryptedData = Crypto.decrypt(response)
+    const decryptedData = decrypt(response)
     const responseData = JSON.parse(decryptedData)
     const res: DecryptedResponse<T> = {
         data: responseData.data.data || responseData.data,

@@ -4,7 +4,7 @@ import { config } from "@/app/config"
 import { ErrorMessage, SuccessMessage } from "@/common/enum/response-message"
 import { db } from "@/db"
 import { emailVerificationTokens, users } from "@/db/schema"
-import { redis } from "@/utils/services/redis"
+import { redis } from "@/test/support/redis"
 
 const API_URL = `${config.API_URL}:${config.PORT}`
 

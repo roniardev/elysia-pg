@@ -45,10 +45,10 @@ export const makePostRepositoryLayer = (
             },
             catch: repositoryError("createPost"),
         }),
-    deletePost: (post, lockOwner) =>
+    deletePost: (id) =>
         Effect.tryPromise({
             try: async () => {
-                await deletePost(database, locks, post, lockOwner)
+                await deletePost(database, locks, id)
             },
             catch: repositoryError("deletePost"),
         }),
@@ -91,16 +91,10 @@ export const makePostRepositoryLayer = (
             },
             catch: repositoryError("getListPost"),
         }),
-    updatePost: (post, param, lockOwner) =>
+    updatePost: (id, param) =>
         Effect.tryPromise({
             try: async () => {
-                const result = await updatePost(
-                    database,
-                    locks,
-                    post,
-                    param,
-                    lockOwner,
-                )
+                const result = await updatePost(database, locks, id, param)
                 const didAcquire = result[0]
                 const row = result[1]
 

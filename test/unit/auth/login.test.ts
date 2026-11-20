@@ -28,6 +28,7 @@ const authRepository = {
     getPasswordResetToken: () => Effect.succeed(null),
     getUserByEmail: () => Effect.succeed(user),
     getUserById: () => Effect.succeed(user),
+    getVerifiedUserByEmail: () => Effect.succeed(user),
     resetPassword: () => Effect.void,
     verifyEmail: () => Effect.void,
 }

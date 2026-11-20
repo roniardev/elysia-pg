@@ -125,7 +125,6 @@ describe("PermissionService", () => {
         const result = await updatePermissionUsecase(
             permission.id,
             { name: "users:list" },
-            UserId("01ARZ3NDEKTSV4RRFFQ69G5FAA"),
         ).pipe(
             Effect.provideService(
                 PermissionRepository,
@@ -145,10 +144,7 @@ describe("PermissionService", () => {
 
     test("deletes through the repository requirement", async () => {
         let deletedId: PermissionIdType | undefined
-        await deletePermissionUsecase(
-            permission.id,
-            UserId("01ARZ3NDEKTSV4RRFFQ69G5FAA"),
-        ).pipe(
+        await deletePermissionUsecase(permission.id).pipe(
             Effect.provideService(
                 PermissionRepository,
                 makeRepository({

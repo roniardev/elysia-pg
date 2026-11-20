@@ -1,13 +1,13 @@
 import { and, asc, desc, eq, isNull, like, type SQL } from "drizzle-orm"
 
 import { Scope } from "@/common/enum/scopes"
-import Sorting from "@/common/enum/sorting"
 import type { Database } from "@/db/database"
 import { posts } from "@/db/schema"
 import type {
     PostListQuery,
     PostScope,
 } from "@/src/posts/domain/entity/post"
+import { PAGE_ALL, pageOffset } from "@/utils/pagination"
 
 export const buildPostWhere = (
     search: string | undefined,
@@ -33,7 +33,7 @@ export const getListPosts = (
 ) => {
     let orderBy = desc(posts.createdAt)
 
-    if (param.sort === Sorting.ASC) {
+    if (param.sort === "asc") {
         orderBy = asc(posts.createdAt)
     }
 
@@ -49,13 +49,13 @@ export const getListPosts = (
         },
     } as const
 
-    if (param.page === -1) {
+    if (param.page === PAGE_ALL) {
         return database.query.posts.findMany(options)
     }
 
     return database.query.posts.findMany({
         ...options,
         limit: param.limit,
-        offset: (param.page - 1) * param.limit,
+        offset: pageOffset(param.page, param.limit),
     })
 }

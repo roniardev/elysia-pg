@@ -1,6 +1,17 @@
 import * as schema from "@/db/schema"
 import type { SeedDatabase } from "@/db/seeds/seed_database"
 
+export const userSeedRefs = {
+    member: {
+        id: "01JM71SE4S1SHAW7YGS6SWQC2H",
+        email: "roon.ardiyanto@gmail.com",
+    },
+    admin: {
+        id: "01JM8P67X5GFPVQDVD82666MPS",
+        email: "super@admin.com",
+    },
+} as const
+
 export async function runUsersSeed(database: SeedDatabase) {
     const start = Date.now()
     const hashedPassword = await Bun.password.hash("satusatu")
@@ -8,14 +19,14 @@ export async function runUsersSeed(database: SeedDatabase) {
 
     const data: (typeof schema.users.$inferInsert)[] = [
         {
-            id: "01JM71SE4S1SHAW7YGS6SWQC2H",
-            email: "roon.ardiyanto@gmail.com",
+            id: userSeedRefs.member.id,
+            email: userSeedRefs.member.email,
             emailVerified: true,
             hashedPassword,
         },
         {
-            id: "01JM8P67X5GFPVQDVD82666MPS",
-            email: "super@admin.com",
+            id: userSeedRefs.admin.id,
+            email: userSeedRefs.admin.email,
             emailVerified: true,
             hashedPassword: hashedAdminPassword,
         },

@@ -1,24 +1,18 @@
 import { Scope } from "@/common/enum/scopes"
 import type { AuthorizationScope } from "@/src/authorization/domain/entity/authorization"
 
+const authorizationScopes = new Set<string>(Object.values(Scope))
+
 export const toAuthorizationScope = (
     value: string | null,
 ): AuthorizationScope | null => {
-    if (value === Scope.PERSONAL) {
-        return value
-    }
-
-    if (value === Scope.GLOBAL) {
-        return value
-    }
-
-    if (value === Scope.SUPER_ADMIN) {
-        return value
-    }
-
     if (value === null) {
         return null
     }
 
-    throw new Error(`Unknown authorization scope: ${value}`)
+    if (!authorizationScopes.has(value)) {
+        throw new Error(`Unknown authorization scope: ${value}`)
+    }
+
+    return value as AuthorizationScope
 }

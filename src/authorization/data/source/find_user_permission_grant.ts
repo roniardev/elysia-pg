@@ -6,28 +6,45 @@ export const getUserPermissionGrant = async (
     userId: string,
     permission: PermissionName,
 ) => {
-    const userPermissions = await database.query.userPermissions.findMany({
+    const permissionRow = await database.query.permissions.findFirst({
+        columns: {
+            id: true,
+        },
+        where: (table, { and, eq, isNull }) =>
+            and(eq(table.name, permission), isNull(table.deletedAt)),
+    })
+
+    if (!permissionRow) {
+        return null
+    }
+
+    const grant = await database.query.userPermissions.findFirst({
         where: (table, { and, eq }) =>
-            and(eq(table.userId, userId), eq(table.revoked, false)),
+            and(
+                eq(table.userId, userId),
+                eq(table.permissionId, permissionRow.id),
+                eq(table.revoked, false),
+            ),
         with: {
-            permission: true,
             scopeUserPermissions: {
+                where: (table, { eq }) => eq(table.revoked, false),
                 with: {
                     scope: true,
                 },
             },
         },
     })
-    const userPermission = userPermissions.find(
-        (candidate) => candidate.permission?.name === permission,
-    )
 
-    if (!userPermission) {
+    if (!grant) {
         return null
     }
 
+    const scope = grant.scopeUserPermissions
+        .map((assignment) => assignment.scope)
+        .find((candidate) => candidate && !candidate.deletedAt)
+
     return {
-        id: userPermission.id,
-        scope: userPermission.scopeUserPermissions[0]?.scope?.name ?? null,
+        id: grant.id,
+        scope: scope?.name ?? null,
     }
 }

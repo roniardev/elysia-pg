@@ -40,7 +40,7 @@ const repository: PostRepositoryService = {
         excerpt: param.excerpt,
         content: param.content,
     }),
-    deletePost: (_post: Post, _lockOwner: string) => Effect.void,
+    deletePost: (_id: PostId) => Effect.void,
     getPostById: () => Effect.succeed(post),
     getOwnedPostById: () => Effect.succeed(post),
     getListPost: () =>

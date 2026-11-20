@@ -4,10 +4,7 @@ import {
     applicationError,
     ApplicationErrorCode,
 } from "@/src/general/domain/application_error"
-import type {
-    UserId,
-    UserPermissionId,
-} from "@/src/general/domain/entity_id"
+import type { UserPermissionId } from "@/src/general/domain/entity_id"
 import type { UpdateUserPermissionParam } from "@/src/user-permissions/domain/entity/user_permission"
 import { UserPermissionRepository } from "@/src/user-permissions/domain/repository/user_permission_repository"
 
@@ -17,7 +14,6 @@ const notFound = () =>
 export const updateUserPermissionUsecase = (
     id: UserPermissionId,
     param: UpdateUserPermissionParam,
-    userId: UserId,
 ) =>
     Effect.gen(function* () {
         const repository = yield* UserPermissionRepository
@@ -27,7 +23,7 @@ export const updateUserPermissionUsecase = (
             return yield* Effect.fail(notFound())
         }
 
-        const updated = yield* repository.updateUserPermission(id, param, userId)
+        const updated = yield* repository.updateUserPermission(id, param)
 
         if (!updated) {
             return yield* Effect.fail(notFound())

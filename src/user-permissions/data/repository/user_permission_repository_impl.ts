@@ -34,20 +34,20 @@ export const makeUserPermissionRepositoryLayer = (
     createUserPermission: (param) =>
         Effect.tryPromise({
             try: async () => {
-                await createUserPermission(database, param)
-                return {
-                    ...param,
-                    revoked: false,
-                    createdAt: new Date(),
-                    updatedAt: null,
+                const [row] = await createUserPermission(database, param)
+
+                if (!row) {
+                    throw new Error("createUserPermission returned no row")
                 }
+
+                return toUserPermission(row)
             },
             catch: repositoryError("createUserPermission"),
         }),
-    deleteUserPermission: (id, lockOwner) =>
+    deleteUserPermission: (id) =>
         Effect.tryPromise({
             try: async () => {
-                await deleteUserPermission(database, locks, id, lockOwner)
+                await deleteUserPermission(database, locks, id)
             },
             catch: repositoryError("deleteUserPermission"),
         }),
@@ -88,7 +88,7 @@ export const makeUserPermissionRepositoryLayer = (
             },
             catch: repositoryError("getListUserPermissions"),
         }),
-    updateUserPermission: (id, param, lockOwner) =>
+    updateUserPermission: (id, param) =>
         Effect.tryPromise({
             try: async () => {
                 const result = await updateUserPermission(
@@ -96,7 +96,6 @@ export const makeUserPermissionRepositoryLayer = (
                     locks,
                     id,
                     param,
-                    lockOwner,
                 )
                 const didAcquire = result[0]
                 const row = result[1]

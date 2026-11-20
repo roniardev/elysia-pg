@@ -4,7 +4,6 @@ import { and, eq } from "drizzle-orm"
 import { ulid } from "ulid"
 import { config } from "@/app/config"
 import { ErrorMessage, SuccessMessage } from "@/common/enum/response-message"
-import Sorting from "@/common/enum/sorting"
 import { db } from "@/db"
 import {
     posts,
@@ -13,7 +12,7 @@ import {
     users,
 } from "@/db/schema"
 import { decryptResponse } from "@/utils/decrypt-response"
-import { redis } from "@/utils/services/redis"
+import { redis } from "@/test/support/redis"
 
 const API_URL = `${config.API_URL}:${config.PORT}`
 
@@ -170,7 +169,7 @@ describe("/post", () => {
 
     it("should return posts sorted in ascending order", async () => {
         const response = await fetch(
-            `${API_URL}/post?page=1&limit=10&sort=${Sorting.ASC}`,
+            `${API_URL}/post?page=1&limit=10&sort=asc`,
             {
                 method: "GET",
                 headers: {

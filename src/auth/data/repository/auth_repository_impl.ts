@@ -24,6 +24,24 @@ const repositoryError =
     (operation: AuthRepositoryError["operation"]) => (cause: unknown) =>
         new AuthRepositoryError({ cause, operation })
 
+const findAuthUserByEmailEffect = (
+    database: Database,
+    email: string,
+    verifiedOnly: boolean,
+    operation: "getUserByEmail" | "getVerifiedUserByEmail",
+) => Effect.tryPromise({
+    try: async () => {
+        const row = await findAuthUserByEmail(database, email, verifiedOnly)
+
+        if (!row) {
+            return null
+        }
+
+        return toAuthUser(row)
+    },
+    catch: repositoryError(operation),
+})
+
 export const makeAuthRepositoryLayer = (
     database: Database,
     locks: Locks,
@@ -34,9 +52,9 @@ export const makeAuthRepositoryLayer = (
         },
         catch: repositoryError("createEmailVerificationToken"),
     }),
-    createPasswordResetToken: (param, lockOwner) => Effect.tryPromise({
+    createPasswordResetToken: (param) => Effect.tryPromise({
         try: async () => {
-            await createPasswordResetToken(database, locks, param, lockOwner)
+            await createPasswordResetToken(database, locks, param)
         },
         catch: repositoryError("createPasswordResetToken"),
     }),
@@ -71,18 +89,15 @@ export const makeAuthRepositoryLayer = (
         },
         catch: repositoryError("getPasswordResetToken"),
     }),
-    getUserByEmail: (email, verifiedOnly) => Effect.tryPromise({
-        try: async () => {
-            const row = await findAuthUserByEmail(database, email, verifiedOnly)
-
-            if (!row) {
-                return null
-            }
-
-            return toAuthUser(row)
-        },
-        catch: repositoryError("getUserByEmail"),
-    }),
+    getUserByEmail: (email) =>
+        findAuthUserByEmailEffect(database, email, false, "getUserByEmail"),
+    getVerifiedUserByEmail: (email) =>
+        findAuthUserByEmailEffect(
+            database,
+            email,
+            true,
+            "getVerifiedUserByEmail",
+        ),
     getUserById: (id) => Effect.tryPromise({
         try: async () => {
             const row = await findAuthUserById(database, id)

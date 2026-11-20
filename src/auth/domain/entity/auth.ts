@@ -6,6 +6,8 @@ import type {
 
 export type AuthUser = User
 
+export const EMAIL_TOKEN_TTL_MS = 60 * 60 * 1000
+
 export type AuthSession = {
     accessToken: string
     refreshToken: string
@@ -13,9 +15,9 @@ export type AuthSession = {
 
 export type AuthTokenKind =
     | "access"
-    | "email"
+    | "emailVerification"
+    | "passwordReset"
     | "refresh"
-    | "registrationEmail"
 
 export type StoredAuthToken = {
     expiresAt: Date

@@ -6,14 +6,17 @@ import { resetPasswordModel } from "@/src/auth/delivery/dto/auth_request"
 import { AuthUsecase } from "@/src/auth/domain/usecase"
 import { runService } from "@/src/general/run_service"
 
-export const resetPassword = new Elysia().use(resetPasswordModel).post("/reset-password", { body: "resetPasswordModel" }, async ({ body, set }) => runService(
-    AuthUsecase.resetPassword(body),
-    {
-        set,
-        path: "auth.reset-password.usecase",
-        success: {
-            message: SuccessMessage.PASSWORD_RESET_SUCCESS,
-            status: ResponseSuccessStatus.OK,
-        },
-    },
-))
+export const resetPassword = new Elysia()
+    .use(resetPasswordModel)
+    .post(
+        "/reset-password",
+        { body: "resetPasswordModel" },
+        async ({ body, set }) =>
+            runService(AuthUsecase.resetPassword(body), {
+                set,
+                success: {
+                    message: SuccessMessage.PASSWORD_RESET_SUCCESS,
+                    status: ResponseSuccessStatus.OK,
+                },
+            }),
+    )

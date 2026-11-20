@@ -3,16 +3,16 @@ import { Effect } from "effect"
 import type { ResetPasswordParam } from "@/src/auth/domain/entity/auth"
 import { AuthRepository } from "@/src/auth/domain/repository/auth_repository"
 import { AuthTokens } from "@/src/auth/domain/repository/auth_token_service"
-import { authError, internalAuthError } from "@/src/auth/domain/usecase/errors"
-import { ApplicationErrorCode } from "@/src/general/domain/application_error"
+import { internalAuthError } from "@/src/auth/domain/usecase/errors"
+import { applicationError, ApplicationErrorCode } from "@/src/general/domain/application_error"
 import { PasswordHasher } from "@/src/general/service/password_hasher"
 
 export const resetPasswordUsecase = (param: ResetPasswordParam) =>
     Effect.gen(function* () {
         const tokens = yield* AuthTokens
-        const userId = yield* tokens.verify(param.token, "email").pipe(
+        const userId = yield* tokens.verify(param.token, "passwordReset").pipe(
             Effect.mapError(() =>
-                authError(ApplicationErrorCode.EMAIL_TOKEN_INVALID_FORMAT),
+                applicationError(ApplicationErrorCode.EMAIL_TOKEN_INVALID_FORMAT),
             ),
         )
         const repository = yield* AuthRepository
@@ -20,7 +20,7 @@ export const resetPasswordUsecase = (param: ResetPasswordParam) =>
 
         if (!user) {
             return yield* Effect.fail(
-                authError(ApplicationErrorCode.USER_NOT_FOUND),
+                applicationError(ApplicationErrorCode.USER_NOT_FOUND),
             )
         }
 
@@ -28,7 +28,7 @@ export const resetPasswordUsecase = (param: ResetPasswordParam) =>
 
         if (!storedToken) {
             return yield* Effect.fail(
-                authError(ApplicationErrorCode.EMAIL_TOKEN_NOT_FOUND),
+                applicationError(ApplicationErrorCode.EMAIL_TOKEN_NOT_FOUND),
             )
         }
 
@@ -37,19 +37,13 @@ export const resetPasswordUsecase = (param: ResetPasswordParam) =>
 
         if (!valid || storedToken.revoked) {
             return yield* Effect.fail(
-                authError(ApplicationErrorCode.EMAIL_TOKEN_REJECTED),
-            )
-        }
-
-        if (storedToken.expiresAt < new Date()) {
-            return yield* Effect.fail(
-                authError(ApplicationErrorCode.EMAIL_TOKEN_EXPIRED),
+                applicationError(ApplicationErrorCode.EMAIL_TOKEN_REJECTED),
             )
         }
 
         if (param.password !== param.confirmPassword) {
             return yield* Effect.fail(
-                authError(ApplicationErrorCode.PASSWORDS_DO_NOT_MATCH),
+                applicationError(ApplicationErrorCode.PASSWORDS_DO_NOT_MATCH),
             )
         }
 

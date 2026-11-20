@@ -1,83 +1,137 @@
+import { PostPermission, UserPermission } from "@/common/enum/permissions"
+import { Scope } from "@/common/enum/scopes"
 import * as schema from "@/db/schema"
 import type { SeedDatabase } from "@/db/seeds/seed_database"
+import { scopesSeedData } from "@/db/seeds/scope"
+import { userSeedRefs } from "@/db/seeds/user"
+import { findUserPermissionSeedId } from "@/db/seeds/user-permissions"
+
+type ScopeUserPermissionSeed = {
+    id: string
+    permissionName: string
+    scopeName: Scope
+    userEmail: string
+}
+
+export const scopeUserPermissionsSeed: ScopeUserPermissionSeed[] = [
+    // Member personal post permissions
+    {
+        id: "01JMBCCAN9ZN30D7B5NXK3HNG6",
+        scopeName: Scope.PERSONAL,
+        userEmail: userSeedRefs.member.email,
+        permissionName: PostPermission.CREATE_POST,
+    },
+    {
+        id: "01JMBCCANAWM7PYBQC9C7MGXZB",
+        scopeName: Scope.PERSONAL,
+        userEmail: userSeedRefs.member.email,
+        permissionName: PostPermission.UPDATE_POST,
+    },
+    {
+        id: "01JMBCCANACW0HCHWE09JGCJTZ",
+        scopeName: Scope.PERSONAL,
+        userEmail: userSeedRefs.member.email,
+        permissionName: PostPermission.DELETE_POST,
+    },
+    {
+        id: "01JMBCCANAW98QJBH6YZD96FPG",
+        scopeName: Scope.PERSONAL,
+        userEmail: userSeedRefs.member.email,
+        permissionName: PostPermission.READ_ALL_POST,
+    },
+    {
+        id: "01JMBCCANAVVB0S1214NN9E643",
+        scopeName: Scope.PERSONAL,
+        userEmail: userSeedRefs.member.email,
+        permissionName: PostPermission.READ_POST,
+    },
+    // Admin super-admin user permissions
+    {
+        id: "01JMBCCANAS9M2A63N2MEG4BMJ",
+        scopeName: Scope.SUPER_ADMIN,
+        userEmail: userSeedRefs.admin.email,
+        permissionName: UserPermission.CREATE_USER,
+    },
+    {
+        id: "01JMBCCANARTAAXD2RDVZMQKZ6",
+        scopeName: Scope.SUPER_ADMIN,
+        userEmail: userSeedRefs.admin.email,
+        permissionName: UserPermission.READ_USER,
+    },
+    {
+        id: "01JMBCCANAQJ0EC0C8F7G7JAP7",
+        scopeName: Scope.SUPER_ADMIN,
+        userEmail: userSeedRefs.admin.email,
+        permissionName: UserPermission.READ_ALL_USER,
+    },
+    {
+        id: "01JMBCCANAQP967VKKHE467FJ3",
+        scopeName: Scope.SUPER_ADMIN,
+        userEmail: userSeedRefs.admin.email,
+        permissionName: UserPermission.UPDATE_USER,
+    },
+    {
+        id: "01JMBCCANBASFBQXVDA6SBGRGD",
+        scopeName: Scope.SUPER_ADMIN,
+        userEmail: userSeedRefs.admin.email,
+        permissionName: UserPermission.DELETE_USER,
+    },
+    // Admin super-admin post permissions
+    {
+        id: "01JMBCCANBEW7ZZ26N7YCGQGVK",
+        scopeName: Scope.SUPER_ADMIN,
+        userEmail: userSeedRefs.admin.email,
+        permissionName: PostPermission.UPDATE_POST,
+    },
+    {
+        id: "01JMBCCANB09NFWBYQP58KDE5V",
+        scopeName: Scope.SUPER_ADMIN,
+        userEmail: userSeedRefs.admin.email,
+        permissionName: PostPermission.DELETE_POST,
+    },
+    {
+        id: "01JMBCCANB1D3JG6A8R7T1TSDA",
+        scopeName: Scope.SUPER_ADMIN,
+        userEmail: userSeedRefs.admin.email,
+        permissionName: PostPermission.READ_ALL_POST,
+    },
+    {
+        id: "01JMBCCANBYVC2WCCE9VSZN02V",
+        scopeName: Scope.SUPER_ADMIN,
+        userEmail: userSeedRefs.admin.email,
+        permissionName: PostPermission.READ_POST,
+    },
+]
+
+const scopeIdByName = new Map(
+    scopesSeedData.map((scope) => [scope.name, scope.id]),
+)
+
+const requireSeedId = (value: string | undefined, key: string) => {
+    if (!value) {
+        throw new Error(`Seed lookup failed for ${key}`)
+    }
+
+    return value
+}
 
 export async function runScopeUserPermissionsSeed(database: SeedDatabase) {
     const start = Date.now()
-    const data: (typeof schema.scopeUserPermissions.$inferInsert)[] = [
-        // User Manage Post Permissions
-        {
-            id: "01JMBCCAN9ZN30D7B5NXK3HNG6",
-            scopeId: "01JMBBHZS7DTAC9DRT5PQP03VK",
-            userPermissionId: "01JMBB83W2ZN2W8VVVG8BF0B3J",
-        },
-        {
-            id: "01JMBCCANAWM7PYBQC9C7MGXZB",
-            scopeId: "01JMBBHZS7DTAC9DRT5PQP03VK",
-            userPermissionId: "01JMBB83W4J137JNASFYT4JK6J",
-        },
-        {
-            id: "01JMBCCANACW0HCHWE09JGCJTZ",
-            scopeId: "01JMBBHZS7DTAC9DRT5PQP03VK",
-            userPermissionId: "01JMBB83W45SGCQ1Q2NQEP4NMJ",
-        },
-        {
-            id: "01JMBCCANAW98QJBH6YZD96FPG",
-            scopeId: "01JMBBHZS7DTAC9DRT5PQP03VK",
-            userPermissionId: "01JMBB83W4N4RMXV3Y1FX8KBM7",
-        },
-        {
-            id: "01JMBCCANAVVB0S1214NN9E643",
-            scopeId: "01JMBBHZS7DTAC9DRT5PQP03VK",
-            userPermissionId: "01JMBB83W4S9N05NNXBA9MZ7DH",
-        },
-        // Super Admin Manage User Permissions
-        {
-            id: "01JMBCCANAS9M2A63N2MEG4BMJ",
-            scopeId: "01JMBBHZS7Q3BW2DS33P97Z0RA",
-            userPermissionId: "01JMBB83W44VF2K1HQFWSH5MT8",
-        },
-        {
-            id: "01JMBCCANARTAAXD2RDVZMQKZ6",
-            scopeId: "01JMBBHZS7Q3BW2DS33P97Z0RA",
-            userPermissionId: "01JMBB83W4X0QSFF1E42Q89KF3",
-        },
-        {
-            id: "01JMBCCANAQJ0EC0C8F7G7JAP7",
-            scopeId: "01JMBBHZS7Q3BW2DS33P97Z0RA",
-            userPermissionId: "01JMBB83W4YWY1TQ6PG01PFVFS",
-        },
-        {
-            id: "01JMBCCANAQP967VKKHE467FJ3",
-            scopeId: "01JMBBHZS7Q3BW2DS33P97Z0RA",
-            userPermissionId: "01JMBB83W4P4TKKBDFZJRVCN6S",
-        },
-        {
-            id: "01JMBCCANBASFBQXVDA6SBGRGD",
-            scopeId: "01JMBBHZS7Q3BW2DS33P97Z0RA",
-            userPermissionId: "01JMBB83W4YCEGCAZCPKKJ175T",
-        },
-        // Super Admin Manage Post Permissions
-        {
-            id: "01JMBCCANBEW7ZZ26N7YCGQGVK",
-            scopeId: "01JMBBHZS7Q3BW2DS33P97Z0RA",
-            userPermissionId: "01JMBB83W47CH6DEKDETP0G3HC",
-        },
-        {
-            id: "01JMBCCANB09NFWBYQP58KDE5V",
-            scopeId: "01JMBBHZS7Q3BW2DS33P97Z0RA",
-            userPermissionId: "01JMBB83W4NT41F415RV7W7DHB",
-        },
-        {
-            id: "01JMBCCANB1D3JG6A8R7T1TSDA",
-            scopeId: "01JMBBHZS7Q3BW2DS33P97Z0RA",
-            userPermissionId: "01JMBB83W4T1Q2NMZWKQ704YCZ",
-        },
-        {
-            id: "01JMBCCANBYVC2WCCE9VSZN02V",
-            scopeId: "01JMBBHZS7Q3BW2DS33P97Z0RA",
-            userPermissionId: "01JMBB83W46SYQFD3BS4TGD1CW",
-        },
-    ]
+    const data: (typeof schema.scopeUserPermissions.$inferInsert)[] =
+        scopeUserPermissionsSeed.map((assignment) => ({
+            id: assignment.id,
+            scopeId: requireSeedId(
+                scopeIdByName.get(assignment.scopeName),
+                `scope ${assignment.scopeName}`,
+            ),
+            userPermissionId: requireSeedId(
+                findUserPermissionSeedId(
+                    assignment.userEmail,
+                    assignment.permissionName,
+                ),
+                `user permission ${assignment.userEmail} ${assignment.permissionName}`,
+            ),
+        }))
 
     await database
         .insert(schema.scopeUserPermissions)

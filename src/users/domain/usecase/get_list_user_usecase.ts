@@ -4,8 +4,8 @@ import {
     applicationError,
     ApplicationErrorCode,
 } from "@/src/general/domain/application_error"
+import { assertPage, paginate } from "@/src/general/domain/pagination"
 import { UserRepository } from "@/src/users/domain/repository/user_repository"
-import { getPagination } from "@/utils/pagination"
 
 export type GetListUserParam = {
     page: number
@@ -14,26 +14,16 @@ export type GetListUserParam = {
 
 export const getListUserUsecase = (param: GetListUserParam) =>
     Effect.gen(function* () {
-        if (param.page === 0) {
-            return yield* Effect.fail(
-                applicationError(ApplicationErrorCode.PAGE_INVALID),
-            )
-        }
+        yield* assertPage(param.page)
 
         const repository = yield* UserRepository
         const total = yield* repository.getCountActiveUsers()
         const data = yield* repository.getListActiveUsers(param)
-        const { totalPage, attributes } = getPagination(
-            Number(param.page),
-            Number(param.limit),
+        const attributes = yield* paginate(
+            param.page,
+            param.limit,
             total,
         )
-
-        if (param.page > totalPage && totalPage > 0) {
-            return yield* Effect.fail(
-                applicationError(ApplicationErrorCode.PAGE_NOT_FOUND),
-            )
-        }
 
         return {
             data: data.map((user) => ({

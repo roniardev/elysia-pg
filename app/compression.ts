@@ -28,14 +28,24 @@ const compressBuffer = (encoding: Encoding, buffer: Buffer): Buffer => {
     return deflateSync(buffer)
 }
 
+const evictOldest = () => {
+    const oldest = cache.keys().next().value
+
+    if (oldest === undefined) {
+        return
+    }
+
+    cache.delete(oldest)
+}
+
 const getOrCompress = (encoding: Encoding, buffer: Buffer): Buffer => {
-    const key = `${encoding}:${Bun.hash(buffer)}`
+    const key = `${encoding}:${buffer.length}:${Bun.hash(buffer)}`
     const hit = cache.get(key)
     if (hit && hit.expiresAt > Date.now()) {
         return hit.data
     }
     if (cache.size >= CACHE_LIMIT) {
-        cache.clear()
+        evictOldest()
     }
     const compressed = compressBuffer(encoding, buffer)
     cache.set(key, { data: compressed, expiresAt: Date.now() + CACHE_TTL })

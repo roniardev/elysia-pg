@@ -3,10 +3,10 @@ import { Effect } from "effect"
 import { AuthRepository } from "@/src/auth/domain/repository/auth_repository"
 import { AuthSessionRepository } from "@/src/auth/domain/repository/auth_session_repository"
 import { AuthTokens } from "@/src/auth/domain/repository/auth_token_service"
-import { authError, internalAuthError } from "@/src/auth/domain/usecase/errors"
-import { ApplicationErrorCode } from "@/src/general/domain/application_error"
+import { internalAuthError } from "@/src/auth/domain/usecase/errors"
+import { applicationError, ApplicationErrorCode } from "@/src/general/domain/application_error"
 
-const unauthorized = () => authError(ApplicationErrorCode.UNAUTHORIZED)
+const unauthorized = () => applicationError(ApplicationErrorCode.UNAUTHORIZED)
 
 export const regenerateAccessTokenUsecase = (
     bearerToken: string | undefined,
@@ -33,11 +33,7 @@ export const regenerateAccessTokenUsecase = (
         const refreshToken = yield* tokens.sign(userId, "refresh")
         const accessToken = yield* tokens.sign(userId, "access")
         const session = { accessToken, refreshToken }
-        const stored = yield* sessions.store(
-            userId,
-            session,
-            `${userId}:regenerate-access-token`,
-        )
+        const stored = yield* sessions.store(userId, session)
 
         if (!stored) {
             return yield* internalAuthError()

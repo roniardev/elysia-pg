@@ -10,7 +10,6 @@ import type {
 import { authorizeRequestUsecase } from "@/src/authorization/domain/usecase/authorize_request_usecase"
 import { ErrorMessage } from "@/common/enum/response-message"
 import { ResponseErrorStatus } from "@/common/enum/response-status"
-import { jwtAccessSetup } from "@/src/auth/setup/auth"
 import { toApplicationErrorResponse } from "@/src/general/delivery/application_error_response"
 import type { UserId } from "@/src/general/domain/entity_id"
 
@@ -31,11 +30,6 @@ export const readAuthStore = (store: object): AuthContext => {
 
 type PermissionGuardContext = {
     bearer?: string
-    jwtAccess: {
-        verify: (
-            token?: string,
-        ) => Promise<{ id: UserId, exp?: number } | false>
-    }
     set: { status?: number | string }
     store: AuthedStore
 }
@@ -49,19 +43,15 @@ export const requirePermission =
     ) =>
         <App extends Elysia>(app: App) =>
             app
-                .use(jwtAccessSetup)
                 .use(bearer())
                 .state("auth", {} as AuthContext)
                 .guard({
                     beforeHandle: async ({
-                        bearer,
-                        jwtAccess,
+                        bearer: accessToken,
                         set,
                         store,
                     }: PermissionGuardContext) => {
-                        const validToken = await jwtAccess.verify(bearer)
-
-                        if (!validToken || !bearer) {
+                        if (!accessToken) {
                             set.status = ResponseErrorStatus.UNAUTHORIZED
                             return {
                                 status: false,
@@ -70,10 +60,8 @@ export const requirePermission =
                         }
 
                         const authorizationResult = await authorizeRequestUsecase({
-                            accessToken: bearer,
+                            accessToken,
                             permission,
-                            tokenExpiresAt: validToken.exp,
-                            userId: validToken.id,
                         }).pipe(
                             Effect.result,
                             runApplicationEffect,

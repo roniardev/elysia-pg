@@ -9,18 +9,21 @@ import { runService } from "@/src/general/run_service"
 export const logout = new Elysia()
     .use(bearer())
     .as("plugin")
-    .post("/logout", {}, async ({
-        bearer: token,
-        set,
-    }: {
-        bearer?: string
-        set: { status?: number | string }
-    }) =>
-        runService(AuthUsecase.logout(token), {
+    .post(
+        "/logout",
+        {},
+        async ({
+            bearer: token,
             set,
-            path: "auth.logout.usecase",
-            success: {
-                message: SuccessMessage.LOGOUT_SUCCESS,
-                status: ResponseSuccessStatus.ACCEPTED,
-            },
-        }))
+        }: {
+            bearer?: string
+            set: { status?: number | string }
+        }) =>
+            runService(AuthUsecase.logout(token), {
+                set,
+                success: {
+                    message: SuccessMessage.LOGOUT_SUCCESS,
+                    status: ResponseSuccessStatus.ACCEPTED,
+                },
+            }),
+    )

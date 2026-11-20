@@ -12,5 +12,8 @@ export const createPost = async (
         title: param.title,
         excerpt: param.excerpt,
         content: param.content,
+        status: param.status,
+        visibility: param.visibility,
+        tags: param.tags,
     })
 }

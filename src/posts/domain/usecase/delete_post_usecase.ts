@@ -20,7 +20,7 @@ export const deletePostUsecase = (id: PostId, userId: UserId) =>
             )
         }
 
-        yield* repository.deletePost(post, userId)
+        yield* repository.deletePost(post.id)
 
         return post
     }).pipe(

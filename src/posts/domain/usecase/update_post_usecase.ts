@@ -26,7 +26,7 @@ export const updatePostUsecase = (
             return yield* Effect.fail(postNotFound())
         }
 
-        const updatedPost = yield* repository.updatePost(post, param, userId)
+        const updatedPost = yield* repository.updatePost(post.id, param)
 
         if (!updatedPost) {
             return yield* Effect.fail(postNotFound())

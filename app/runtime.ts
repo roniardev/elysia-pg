@@ -52,7 +52,7 @@ export const ApplicationLayer = Layer.unwrap(
                     resources.locks,
                     resources.redis,
                 ),
-                makeAuthorizationLayer(resources.database, resources.redis),
+                makeAuthorizationLayer(resources.database),
                 makePermissionLayer(resources.database, resources.locks),
                 makePostLayer(resources.database, resources.locks),
                 makeUserLayer(resources.database, resources.locks),

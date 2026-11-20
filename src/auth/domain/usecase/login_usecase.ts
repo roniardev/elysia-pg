@@ -5,18 +5,18 @@ import type { LoginParam } from "@/src/auth/domain/entity/auth"
 import { AuthRepository } from "@/src/auth/domain/repository/auth_repository"
 import { AuthSessionRepository } from "@/src/auth/domain/repository/auth_session_repository"
 import { AuthTokens } from "@/src/auth/domain/repository/auth_token_service"
-import { authError, internalAuthError } from "@/src/auth/domain/usecase/errors"
-import { ApplicationErrorCode } from "@/src/general/domain/application_error"
+import { internalAuthError } from "@/src/auth/domain/usecase/errors"
+import { applicationError, ApplicationErrorCode } from "@/src/general/domain/application_error"
 import { PasswordHasher } from "@/src/general/service/password_hasher"
 
 const invalidCredentials = () =>
-    authError(ApplicationErrorCode.INVALID_CREDENTIALS)
+    applicationError(ApplicationErrorCode.INVALID_CREDENTIALS)
 
 export const loginUsecase = (param: LoginParam) =>
     Effect.gen(function* () {
         if (!param.email.match(RegexPattern.EMAIL)) {
             return yield* Effect.fail(
-                authError(ApplicationErrorCode.INVALID_CREDENTIAL_FORMAT),
+                applicationError(ApplicationErrorCode.INVALID_CREDENTIAL_FORMAT),
             )
         }
 
@@ -29,7 +29,7 @@ export const loginUsecase = (param: LoginParam) =>
 
         if (!user.emailVerified) {
             return yield* Effect.fail(
-                authError(ApplicationErrorCode.EMAIL_NOT_VERIFIED),
+                applicationError(ApplicationErrorCode.EMAIL_NOT_VERIFIED),
             )
         }
 
@@ -48,7 +48,7 @@ export const loginUsecase = (param: LoginParam) =>
 
         if (existing) {
             return yield* Effect.fail(
-                authError(ApplicationErrorCode.SESSION_ALREADY_EXISTS),
+                applicationError(ApplicationErrorCode.SESSION_ALREADY_EXISTS),
             )
         }
 
@@ -56,11 +56,11 @@ export const loginUsecase = (param: LoginParam) =>
         const refreshToken = yield* tokens.sign(user.id, "refresh")
         const accessToken = yield* tokens.sign(user.id, "access")
         const session = { accessToken, refreshToken }
-        const stored = yield* sessions.store(user.id, session, `${user.id}:login`)
+        const stored = yield* sessions.store(user.id, session)
 
         if (!stored) {
             return yield* Effect.fail(
-                authError(ApplicationErrorCode.SESSION_ALREADY_EXISTS),
+                applicationError(ApplicationErrorCode.SESSION_ALREADY_EXISTS),
             )
         }
 

@@ -3,6 +3,7 @@ import { and, desc, eq, type SQL } from "drizzle-orm"
 import type { Database } from "@/db/database"
 import { userPermissions } from "@/db/schema/user-permissions"
 import type { UserPermissionListQuery } from "@/src/user-permissions/domain/entity/user_permission"
+import { PAGE_ALL, pageOffset } from "@/utils/pagination"
 
 export const buildUserPermissionWhere = (
     param: UserPermissionListQuery,
@@ -20,7 +21,7 @@ export const getListUserPermissions = (
     database: Database,
     param: UserPermissionListQuery,
 ) => {
-    if (param.page === -1) {
+    if (param.page === PAGE_ALL) {
         return database.query.userPermissions.findMany({
             where: () => buildUserPermissionWhere(param),
             with: {
@@ -36,7 +37,7 @@ export const getListUserPermissions = (
             permission: true,
         },
         limit: param.limit,
-        offset: (param.page - 1) * param.limit,
+        offset: pageOffset(param.page, param.limit),
         orderBy: [desc(userPermissions.createdAt)],
     })
 }

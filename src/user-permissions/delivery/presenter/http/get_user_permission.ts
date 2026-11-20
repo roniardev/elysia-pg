@@ -11,15 +11,18 @@ import { UserPermissionUsecase } from "@/src/user-permissions/domain/usecase"
 export const getUserPermission = new Elysia()
     .use(getUserPermissionModel)
     .use(requirePermission(ManageUserPermission.READ_USER_PERMISSION))
-    .get("/user-permission/:id", {
-        params: "getUserPermissionModel",
-    }, async ({ params, set }) =>
-        runService(UserPermissionUsecase.get(params.id), {
-            set,
-            path: "user-permissions.read.usecase",
-            success: {
-                message: SuccessMessage.USER_PERMISSION_READ,
-                status: ResponseSuccessStatus.OK,
-                data: (result) => result,
-            },
-        }))
+    .get(
+        "/user-permission/:id",
+        {
+            params: "getUserPermissionModel",
+        },
+        async ({ params, set }) =>
+            runService(UserPermissionUsecase.get(params.id), {
+                set,
+                success: {
+                    message: SuccessMessage.USER_PERMISSION_READ,
+                    status: ResponseSuccessStatus.OK,
+                    data: (result) => result,
+                },
+            }),
+    )

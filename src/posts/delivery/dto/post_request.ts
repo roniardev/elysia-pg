@@ -1,6 +1,7 @@
 import { Elysia, t } from "elysia"
 
 import { postIdSchema } from "@/src/general/delivery/entity_id_schema"
+import { searchablePaginationQueryFields } from "@/src/general/delivery/pagination_query"
 
 export const createPostModel = new Elysia().model({
     createPostModel: t.Object({
@@ -18,12 +19,7 @@ export const createPostModel = new Elysia().model({
 })
 
 export const getListPostModel = new Elysia().model({
-    getListPostModel: t.Object({
-        page: t.Integer({ minimum: -1 }),
-        limit: t.Integer({ minimum: 1, maximum: 100 }),
-        sort: t.Optional(t.Union([t.Literal("asc"), t.Literal("desc")])),
-        search: t.Optional(t.String({ maxLength: 255 })),
-    }),
+    getListPostModel: t.Object(searchablePaginationQueryFields),
 })
 
 export const updatePostModel = new Elysia().model({

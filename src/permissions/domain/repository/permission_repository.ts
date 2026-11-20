@@ -36,12 +36,10 @@ export type PermissionRepositoryService = {
     ) => Effect.Effect<Permission[], PermissionRepositoryError>
     deletePermission: (
         id: PermissionId,
-        lockOwner: string,
     ) => Effect.Effect<void, PermissionRepositoryError>
     updatePermission: (
         id: PermissionId,
         param: PermissionUpdate,
-        lockOwner: string,
     ) => Effect.Effect<Permission | null, PermissionRepositoryError>
 }
 

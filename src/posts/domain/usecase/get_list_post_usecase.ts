@@ -5,10 +5,10 @@ import {
     applicationError,
     ApplicationErrorCode,
 } from "@/src/general/domain/application_error"
+import { assertPage, paginate } from "@/src/general/domain/pagination"
 import type { UserId } from "@/src/general/domain/entity_id"
 import type { PostListQuery } from "@/src/posts/domain/entity/post"
 import { PostRepository } from "@/src/posts/domain/repository/post_repository"
-import { getPagination } from "@/utils/pagination"
 
 export const getListPostUsecase = (
     param: PostListQuery,
@@ -16,27 +16,13 @@ export const getListPostUsecase = (
     scope: AuthorizationScope | null,
 ) =>
     Effect.gen(function* () {
-        if (param.page === 0) {
-            return yield* Effect.fail(
-                applicationError(ApplicationErrorCode.PAGE_INVALID),
-            )
-        }
+        yield* assertPage(param.page)
 
         const repository = yield* PostRepository
         const postScope = { scope, userId }
         const data = yield* repository.getListPost(param, postScope)
         const total = yield* repository.getPostCount(param, postScope)
-        const { totalPage, attributes } = getPagination(
-            param.page,
-            param.limit,
-            total,
-        )
-
-        if (param.page > totalPage) {
-            return yield* Effect.fail(
-                applicationError(ApplicationErrorCode.PAGE_NOT_FOUND),
-            )
-        }
+        const attributes = yield* paginate(param.page, param.limit, total)
 
         return { data, attributes }
     }).pipe(

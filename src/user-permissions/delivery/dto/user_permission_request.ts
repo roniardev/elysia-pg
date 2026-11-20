@@ -5,6 +5,7 @@ import {
     userIdSchema,
     userPermissionIdSchema,
 } from "@/src/general/delivery/entity_id_schema"
+import { paginationQueryFields } from "@/src/general/delivery/pagination_query"
 
 export const createUserPermissionModel = new Elysia().model({
     createUserPermissionModel: t.Object({
@@ -16,8 +17,7 @@ export const createUserPermissionModel = new Elysia().model({
 export const getListUserPermissionModel = new Elysia().model({
     getListUserPermissionModel: t.Object({
         userId: userIdSchema,
-        page: t.Integer({ minimum: -1 }),
-        limit: t.Integer({ minimum: 1, maximum: 100 }),
+        ...paginationQueryFields,
         includeRevoked: t.Optional(t.Boolean()),
     }),
 })

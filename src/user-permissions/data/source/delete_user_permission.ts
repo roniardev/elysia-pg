@@ -8,7 +8,6 @@ export const deleteUserPermission = (
     database: Database,
     locks: Locks,
     id: string,
-    lockOwner: string,
-) => locks.createLock(`${lockOwner}:delete-user-permission`).run(async () => {
+) => locks.createLock(`${id}:delete-user-permission`).run(async () => {
     await database.delete(userPermissions).where(eq(userPermissions.id, id))
 })

@@ -11,7 +11,6 @@ export const createPasswordResetToken = (
         id: string
         userId: string
     },
-    lockOwner: string,
-) => locks.createLock(lockOwner).run(async () => {
+) => locks.createLock(`${param.userId}:forgot-password`).run(async () => {
     await database.insert(passwordResetTokens).values(param)
 })

@@ -55,22 +55,15 @@ export const makePermissionRepositoryLayer = (
                 },
                 catch: repositoryError("getListActivePermissions"),
             }),
-        deletePermission: (id, lockOwner) =>
+        deletePermission: (id) =>
             Effect.tryPromise({
-                try: () =>
-                    deletePermission(database, locks, id, lockOwner),
+                try: () => deletePermission(database, locks, id),
                 catch: repositoryError("deletePermission"),
             }),
-        updatePermission: (id, param, lockOwner) =>
+        updatePermission: (id, param) =>
             Effect.tryPromise({
                 try: async () => {
-                    const row = await updatePermission(
-                        database,
-                        locks,
-                        id,
-                        param,
-                        lockOwner,
-                    )
+                    const row = await updatePermission(database, locks, id, param)
 
                     if (!row) {
                         return null

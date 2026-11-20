@@ -4,13 +4,10 @@ import {
     applicationError,
     ApplicationErrorCode,
 } from "@/src/general/domain/application_error"
-import type {
-    PermissionId,
-    UserId,
-} from "@/src/general/domain/entity_id"
+import type { PermissionId } from "@/src/general/domain/entity_id"
 import { PermissionRepository } from "@/src/permissions/domain/repository/permission_repository"
 
-export const deletePermissionUsecase = (id: PermissionId, userId: UserId) =>
+export const deletePermissionUsecase = (id: PermissionId) =>
     Effect.gen(function* () {
         const repository = yield* PermissionRepository
         const permission = yield* repository.getActivePermissionById(id)
@@ -21,7 +18,7 @@ export const deletePermissionUsecase = (id: PermissionId, userId: UserId) =>
             )
         }
 
-        yield* repository.deletePermission(id, userId)
+        yield* repository.deletePermission(id)
 
         return permission
     }).pipe(

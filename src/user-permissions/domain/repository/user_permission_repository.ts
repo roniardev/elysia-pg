@@ -33,7 +33,6 @@ export type UserPermissionRepositoryService = {
     ) => Effect.Effect<UserPermission, UserPermissionRepositoryError>
     deleteUserPermission: (
         id: UserPermissionId,
-        lockOwner: string,
     ) => Effect.Effect<void, UserPermissionRepositoryError>
     getActiveUserPermissionAssignment: (
         param: CreateUserPermissionParam,
@@ -47,7 +46,6 @@ export type UserPermissionRepositoryService = {
     updateUserPermission: (
         id: UserPermissionId,
         param: UpdateUserPermissionParam,
-        lockOwner: string,
     ) => Effect.Effect<UserPermission | null, UserPermissionRepositoryError>
 }
 

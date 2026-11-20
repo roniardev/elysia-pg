@@ -5,10 +5,7 @@ import type {
     UserPermission,
 } from "@/common/enum/permissions"
 import type { Scope } from "@/common/enum/scopes"
-import type {
-    UserId,
-    UserPermissionId,
-} from "@/src/general/domain/entity_id"
+import type { UserId } from "@/src/general/domain/entity_id"
 
 export type PermissionName =
     | ManagePermission
@@ -21,12 +18,9 @@ export type AuthorizationScope = `${Scope}`
 export type AuthorizationRequest = {
     accessToken: string
     permission: PermissionName
-    tokenExpiresAt?: number
-    userId: UserId
 }
 
 export type PermissionGrant = {
-    id: UserPermissionId
     scope: AuthorizationScope | null
 }
 

@@ -21,6 +21,7 @@ export class AuthRepositoryError extends Data.TaggedError(
             | "getPasswordResetToken"
             | "getUserByEmail"
             | "getUserById"
+            | "getVerifiedUserByEmail"
             | "resetPassword"
             | "verifyEmail"
     }> {}
@@ -38,7 +39,7 @@ export type AuthRepositoryService = {
         hashedToken: string
         id: AuthTokenId
         userId: UserId
-    }, lockOwner: string) => Effect.Effect<void, AuthRepositoryError>
+    }) => Effect.Effect<void, AuthRepositoryError>
     createUser: (param: {
         email: string
         hashedPassword: string
@@ -52,10 +53,12 @@ export type AuthRepositoryService = {
     ) => Effect.Effect<StoredAuthToken | null, AuthRepositoryError>
     getUserByEmail: (
         email: string,
-        verifiedOnly?: boolean,
     ) => Effect.Effect<AuthUser | null, AuthRepositoryError>
     getUserById: (
         id: UserId,
+    ) => Effect.Effect<AuthUser | null, AuthRepositoryError>
+    getVerifiedUserByEmail: (
+        email: string,
     ) => Effect.Effect<AuthUser | null, AuthRepositoryError>
     resetPassword: (
         userId: UserId,

@@ -13,7 +13,6 @@ export class AuthorizationRepositoryError extends Data.TaggedError(
         operation:
             | "getActiveAuthorizationUser"
             | "getPermissionGrant"
-            | "verifyAuthorizationSession"
     }> {}
 
 export type AuthorizationRepositoryService = {
@@ -24,11 +23,6 @@ export type AuthorizationRepositoryService = {
         userId: UserId,
         permission: PermissionName,
     ) => Effect.Effect<PermissionGrant | null, AuthorizationRepositoryError>
-    verifyAuthorizationSession: (
-        userId: UserId,
-        accessToken: string,
-        tokenExpiresAt?: number,
-    ) => Effect.Effect<boolean, AuthorizationRepositoryError>
 }
 
 export const AuthorizationRepository =

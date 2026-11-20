@@ -1,3 +1,7 @@
+export const PAGE_ALL = -1
+
+export const pageOffset = (page: number, limit: number) => (page - 1) * limit
+
 export type PaginationAttributes = {
     total: number
     page: number
@@ -6,11 +10,10 @@ export type PaginationAttributes = {
 }
 
 export const getPagination = (page: number, limit: number, total: number) => {
-    if (page === -1) {
+    if (page === PAGE_ALL) {
         const totalPage = Number(total > 0)
 
         return {
-            offset: 0,
             totalPage,
             attributes: {
                 total,
@@ -22,10 +25,8 @@ export const getPagination = (page: number, limit: number, total: number) => {
     }
 
     const totalPage = Math.ceil(total / limit)
-    const offset = (page - 1) * limit
 
     return {
-        offset,
         totalPage,
         attributes: {
             total,

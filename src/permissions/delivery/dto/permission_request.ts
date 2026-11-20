@@ -1,6 +1,7 @@
 import { Elysia, t } from "elysia"
 
 import { permissionIdSchema } from "@/src/general/delivery/entity_id_schema"
+import { searchablePaginationQueryFields } from "@/src/general/delivery/pagination_query"
 
 export const createPermissionModel = new Elysia().model({
     createPermissionModel: t.Object({
@@ -10,12 +11,7 @@ export const createPermissionModel = new Elysia().model({
 })
 
 export const getListPermissionModel = new Elysia().model({
-    getListPermissionModel: t.Object({
-        page: t.Integer({ minimum: -1 }),
-        limit: t.Integer({ minimum: 1, maximum: 100 }),
-        sort: t.Optional(t.Union([t.Literal("asc"), t.Literal("desc")])),
-        search: t.Optional(t.String({ maxLength: 255 })),
-    }),
+    getListPermissionModel: t.Object(searchablePaginationQueryFields),
 })
 
 export const updatePermissionModel = new Elysia().model({

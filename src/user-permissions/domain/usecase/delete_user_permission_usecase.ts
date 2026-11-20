@@ -4,16 +4,10 @@ import {
     applicationError,
     ApplicationErrorCode,
 } from "@/src/general/domain/application_error"
-import type {
-    UserId,
-    UserPermissionId,
-} from "@/src/general/domain/entity_id"
+import type { UserPermissionId } from "@/src/general/domain/entity_id"
 import { UserPermissionRepository } from "@/src/user-permissions/domain/repository/user_permission_repository"
 
-export const deleteUserPermissionUsecase = (
-    id: UserPermissionId,
-    userId: UserId,
-) =>
+export const deleteUserPermissionUsecase = (id: UserPermissionId) =>
     Effect.gen(function* () {
         const repository = yield* UserPermissionRepository
         const existing = yield* repository.getUserPermissionById(id)
@@ -26,7 +20,7 @@ export const deleteUserPermissionUsecase = (
             )
         }
 
-        yield* repository.deleteUserPermission(id, userId)
+        yield* repository.deleteUserPermission(id)
         return { id: existing.id }
     }).pipe(
         Effect.catchTag("UserPermissionRepositoryError", () =>

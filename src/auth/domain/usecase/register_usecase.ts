@@ -2,11 +2,14 @@ import { Effect } from "effect"
 
 import { verifyEmailTemplate } from "@/common/email-templates/verify-email"
 import RegexPattern from "@/common/regex-pattern"
-import type { RegisterParam } from "@/src/auth/domain/entity/auth"
+import {
+    EMAIL_TOKEN_TTL_MS,
+    type RegisterParam,
+} from "@/src/auth/domain/entity/auth"
 import { AuthRepository } from "@/src/auth/domain/repository/auth_repository"
 import { AuthTokens } from "@/src/auth/domain/repository/auth_token_service"
-import { authError, internalAuthError } from "@/src/auth/domain/usecase/errors"
-import { ApplicationErrorCode } from "@/src/general/domain/application_error"
+import { internalAuthError } from "@/src/auth/domain/usecase/errors"
+import { applicationError, ApplicationErrorCode } from "@/src/general/domain/application_error"
 import {
     AuthTokenId,
     UserId,
@@ -20,13 +23,13 @@ export const registerUsecase = (param: RegisterParam) =>
     Effect.gen(function* () {
         if (!param.email.match(RegexPattern.EMAIL)) {
             return yield* Effect.fail(
-                authError(ApplicationErrorCode.INVALID_CREDENTIAL_FORMAT),
+                applicationError(ApplicationErrorCode.INVALID_CREDENTIAL_FORMAT),
             )
         }
 
         if (param.password !== param.confirmPassword) {
             return yield* Effect.fail(
-                authError(ApplicationErrorCode.PASSWORDS_DO_NOT_MATCH),
+                applicationError(ApplicationErrorCode.PASSWORDS_DO_NOT_MATCH),
             )
         }
 
@@ -35,7 +38,7 @@ export const registerUsecase = (param: RegisterParam) =>
 
         if (existing) {
             return yield* Effect.fail(
-                authError(ApplicationErrorCode.USER_ALREADY_EXISTS),
+                applicationError(ApplicationErrorCode.USER_ALREADY_EXISTS),
             )
         }
 
@@ -54,18 +57,18 @@ export const registerUsecase = (param: RegisterParam) =>
 
         if (!created) {
             return yield* Effect.fail(
-                authError(ApplicationErrorCode.USER_ALREADY_EXISTS),
+                applicationError(ApplicationErrorCode.USER_ALREADY_EXISTS),
             )
         }
 
-        const emailToken = yield* tokens.sign(userId, "registrationEmail")
+        const emailToken = yield* tokens.sign(userId, "emailVerification")
         const hashedToken = yield* hasher.hash(emailToken)
         yield* repository.createEmailVerificationToken({
             id: AuthTokenId(yield* ids.generate),
             email: param.email,
             userId,
             hashedToken,
-            expiresAt: new Date(Date.now() + 1000 * 60 * 60),
+            expiresAt: new Date(Date.now() + EMAIL_TOKEN_TTL_MS),
         })
         yield* sender.send({
             to: param.email,

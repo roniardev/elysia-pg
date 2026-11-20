@@ -19,7 +19,6 @@
     "dependencies": {
         "@elysia/bearer": "2.0.0-rc.0",
         "@elysia/cors": "2.0.0-rc.1",
-        "@elysia/jwt": "2.0.0-rc.0",
         "@elysia/openapi": "2.0.0-rc.1",
         "@elysia/opentelemetry": "2.0.0-rc.0",
         "@elysia/server-timing": "2.0.0-rc.0",

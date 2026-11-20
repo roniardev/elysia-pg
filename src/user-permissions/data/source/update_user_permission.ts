@@ -10,8 +10,7 @@ export const updateUserPermission = (
     locks: Locks,
     id: string,
     param: UpdateUserPermissionParam,
-    lockOwner: string,
-) => locks.createLock(`${lockOwner}:update-user-permission`).run(async () => {
+) => locks.createLock(`${id}:update-user-permission`).run(async () => {
     const [updated] = await database
         .update(userPermissions)
         .set({

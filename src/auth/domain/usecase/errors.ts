@@ -5,8 +5,5 @@ import {
     ApplicationErrorCode,
 } from "@/src/general/domain/application_error"
 
-export const authError = (code: ApplicationErrorCode) =>
-    applicationError(code)
-
 export const internalAuthError = () =>
-    Effect.fail(authError(ApplicationErrorCode.INTERNAL))
+    Effect.fail(applicationError(ApplicationErrorCode.INTERNAL))

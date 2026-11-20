@@ -10,12 +10,11 @@ export const verifyUserEmail = async (
     tokenId: string,
     userId: string,
 ) => {
-    await database
-        .update(emailVerificationTokens)
-        .set({ revoked: true })
-        .where(eq(emailVerificationTokens.id, tokenId))
-
     await locks.createLock(`${userId}:verify-email`).run(async () => {
+        await database
+            .update(emailVerificationTokens)
+            .set({ revoked: true })
+            .where(eq(emailVerificationTokens.id, tokenId))
         await database
             .update(users)
             .set({ emailVerified: true })

@@ -1,3 +1,5 @@
+import { sql } from "drizzle-orm"
+
 import type { Database } from "@/db/database"
 
 export const getActiveUserByEmail = async (
@@ -5,8 +7,11 @@ export const getActiveUserByEmail = async (
     email: string,
 ) => {
     const user = await database.query.users.findFirst({
-        where: (table, { and, eq, isNull }) =>
-            and(eq(table.email, email), isNull(table.deletedAt)),
+        where: (table, { and, isNull }) =>
+            and(
+                sql`lower(${table.email}) = lower(${email})`,
+                isNull(table.deletedAt),
+            ),
         with: {
             permissions: true,
         },
