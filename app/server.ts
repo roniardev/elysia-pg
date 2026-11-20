@@ -4,8 +4,8 @@ import { serverTiming } from "@elysia/server-timing"
 import { openapi } from "@elysia/openapi"
 import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-proto"
 import { BatchSpanProcessor } from "@opentelemetry/sdk-trace-node"
-import { Elysia, ValidationError } from "elysia"
-import { compression } from "elysia-compress"
+import { Elysia, NotFound, ValidationError } from "elysia"
+import { compression } from "@/app/compression"
 import { config } from "@/app/config"
 import type { GeneralResponse } from "@/common/model/general-response"
 import { auth } from "@/src/auth"
@@ -50,7 +50,7 @@ export const app = new Elysia({
         }),
     )
     .use(compression())
-    .request(({ request, set }) => {
+    .onRequest(({ request, set }) => {
         const context = createRequestLogContext(request)
         requestContexts.set(request, context)
         set.headers["x-request-id"] = context.requestId
@@ -59,10 +59,11 @@ export const app = new Elysia({
     .use(
         cors({
             origin: config.CORS_ORIGIN.split(","),
+            credentials: true,
         }),
     )
     .use(serverTiming())
-    .error(({ error, set, request }) => {
+    .onError(({ error, set, request }) => {
         const context = requestContexts.get(request)
         if (context) {
             requestContexts.set(request, {
@@ -71,6 +72,13 @@ export const app = new Elysia({
             })
         }
 
+        if (error instanceof NotFound) {
+            set.status = 404
+            return {
+                status: false,
+                message: error.message,
+            }
+        }
         if (error instanceof ValidationError) {
             const resError = error.all as unknown as Array<
                 Record<string, string | number>
@@ -98,7 +106,7 @@ export const app = new Elysia({
             }
         }
     })
-    .afterResponse(({ request, responseValue, set }) => {
+    .onAfterResponse(({ request, responseValue, set }) => {
         const context = requestContexts.get(request)
         if (!context) {
             return
@@ -123,7 +131,7 @@ export const app = new Elysia({
         })
         requestContexts.delete(request)
     })
-    .afterHandle(({ responseValue }) =>
+    .onAfterHandle(({ responseValue }) =>
         encryptResponse(responseValue as GeneralResponse),
     )
     .use(auth)
