@@ -16,7 +16,7 @@ export type EmailTokenSignerService = {
 }
 
 export const EmailTokenSigner =
-    Context.GenericTag<EmailTokenSignerService>("EmailTokenSigner")
+    Context.Service<EmailTokenSignerService>("EmailTokenSigner")
 
 export const makeEmailTokenSignerLayer = (secret: string) =>
     Layer.succeed(EmailTokenSigner, {

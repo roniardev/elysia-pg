@@ -75,13 +75,13 @@ export const requirePermission =
                             tokenExpiresAt: validToken.exp,
                             userId: validToken.id,
                         }).pipe(
-                            Effect.either,
+                            Effect.result,
                             runApplicationEffect,
                         )
 
-                        if (authorizationResult._tag === "Left") {
+                        if (authorizationResult._tag === "Failure") {
                             const response = toApplicationErrorResponse(
-                                authorizationResult.left,
+                                authorizationResult.failure,
                             )
                             set.status = response.status
                             return {
@@ -93,11 +93,11 @@ export const requirePermission =
                         let scope: AuthorizationScope | null = null
 
                         if (options?.scope) {
-                            scope = authorizationResult.right.scope
+                            scope = authorizationResult.success.scope
                         }
 
                         store.auth = {
-                            userId: authorizationResult.right.userId,
+                            userId: authorizationResult.success.userId,
                             scope,
                         }
                     },

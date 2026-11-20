@@ -17,4 +17,4 @@ export type AuthNotificationService = {
 }
 
 export const AuthNotification =
-    Context.GenericTag<AuthNotificationService>("AuthNotification")
+    Context.Service<AuthNotificationService>("AuthNotification")

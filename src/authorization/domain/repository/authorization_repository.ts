@@ -32,6 +32,6 @@ export type AuthorizationRepositoryService = {
 }
 
 export const AuthorizationRepository =
-    Context.GenericTag<AuthorizationRepositoryService>(
+    Context.Service<AuthorizationRepositoryService>(
         "AuthorizationRepository",
     )

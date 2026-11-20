@@ -52,6 +52,6 @@ export type UserPermissionRepositoryService = {
 }
 
 export const UserPermissionRepository =
-    Context.GenericTag<UserPermissionRepositoryService>(
+    Context.Service<UserPermissionRepositoryService>(
         "UserPermissionRepository",
     )

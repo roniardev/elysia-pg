@@ -79,10 +79,10 @@ describe("Authentication login", () => {
                 hash: () => Effect.succeed("hashed"),
                 verify: () => Effect.succeed(true),
             }),
-            Effect.either,
+            Effect.result,
             Effect.runPromise,
         )
 
-        expect(result._tag).toBe("Left")
+        expect(result._tag).toBe("Failure")
     })
 })

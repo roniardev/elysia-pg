@@ -6,7 +6,7 @@ export type IdGeneratorService = {
 }
 
 export const IdGenerator =
-    Context.GenericTag<IdGeneratorService>("IdGenerator")
+    Context.Service<IdGeneratorService>("IdGenerator")
 
 export const IdGeneratorLayer = Layer.succeed(IdGenerator, {
     generate: Effect.sync(ulid),

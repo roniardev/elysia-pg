@@ -17,7 +17,7 @@ export type EmailSenderService = {
 }
 
 export const EmailSender =
-    Context.GenericTag<EmailSenderService>("EmailSender")
+    Context.Service<EmailSenderService>("EmailSender")
 
 export type SendEmail = (
     to: string,

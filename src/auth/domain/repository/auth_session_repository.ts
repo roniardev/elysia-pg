@@ -24,4 +24,4 @@ export type AuthSessionRepositoryService = {
 }
 
 export const AuthSessionRepository =
-    Context.GenericTag<AuthSessionRepositoryService>("AuthSessionRepository")
+    Context.Service<AuthSessionRepositoryService>("AuthSessionRepository")

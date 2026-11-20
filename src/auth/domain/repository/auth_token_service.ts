@@ -20,4 +20,4 @@ export type AuthTokenService = {
 }
 
 export const AuthTokens =
-    Context.GenericTag<AuthTokenService>("AuthTokens")
+    Context.Service<AuthTokenService>("AuthTokens")

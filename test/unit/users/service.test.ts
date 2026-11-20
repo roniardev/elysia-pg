@@ -141,14 +141,14 @@ describe("UserService", () => {
                     },
                 }),
             ),
-            Effect.either,
+            Effect.result,
         )
 
         const result = await Effect.runPromise(program)
 
-        expect(result._tag).toBe("Left")
-        if (result._tag === "Left") {
-            expect(result.left.code).toBe(
+        expect(result._tag).toBe("Failure")
+        if (result._tag === "Failure") {
+            expect(result.failure.code).toBe(
                 ApplicationErrorCode.USER_ALREADY_EXISTS,
             )
         }
@@ -175,13 +175,13 @@ describe("UserService", () => {
     test("returns a domain error when the user does not exist", async () => {
         const result = await getUserUsecase(user.id).pipe(
             Effect.provideService(UserRepository, makeRepository()),
-            Effect.either,
+            Effect.result,
             Effect.runPromise,
         )
 
-        expect(result._tag).toBe("Left")
-        if (result._tag === "Left") {
-            expect(result.left.code).toBe(ApplicationErrorCode.USER_NOT_FOUND)
+        expect(result._tag).toBe("Failure")
+        if (result._tag === "Failure") {
+            expect(result.failure.code).toBe(ApplicationErrorCode.USER_NOT_FOUND)
         }
     })
 
@@ -198,13 +198,13 @@ describe("UserService", () => {
         }
         const result = await getUserUsecase(user.id).pipe(
             Effect.provideService(UserRepository, repository),
-            Effect.either,
+            Effect.result,
             Effect.runPromise,
         )
 
-        expect(result._tag).toBe("Left")
-        if (result._tag === "Left") {
-            expect(result.left.code).toBe(ApplicationErrorCode.INTERNAL)
+        expect(result._tag).toBe("Failure")
+        if (result._tag === "Failure") {
+            expect(result.failure.code).toBe(ApplicationErrorCode.INTERNAL)
         }
     })
 

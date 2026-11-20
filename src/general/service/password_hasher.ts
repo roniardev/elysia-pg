@@ -17,7 +17,7 @@ export type PasswordHasherService = {
 }
 
 export const PasswordHasher =
-    Context.GenericTag<PasswordHasherService>("PasswordHasher")
+    Context.Service<PasswordHasherService>("PasswordHasher")
 
 export const PasswordHasherLayer = Layer.succeed(PasswordHasher, {
     hash: (value: string) =>

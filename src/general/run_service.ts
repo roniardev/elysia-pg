@@ -30,10 +30,10 @@ export const runService = async <
     },
 ) => {
     const { set, path, success } = options
-    const result = await runApplicationEffect(Effect.either(effect))
+    const result = await runApplicationEffect(Effect.result(effect))
 
-    if (result._tag === "Left") {
-        const response = toApplicationErrorResponse(result.left)
+    if (result._tag === "Failure") {
+        const response = toApplicationErrorResponse(result.failure)
 
         return handleResponse({
             message: response.message,
@@ -49,8 +49,8 @@ export const runService = async <
         callback: () => {
             set.status = success.status
         },
-        data: success.data?.(result.right),
-        attributes: success.attributes?.(result.right),
+        data: success.data?.(result.success),
+        attributes: success.attributes?.(result.success),
         path,
     })
 }

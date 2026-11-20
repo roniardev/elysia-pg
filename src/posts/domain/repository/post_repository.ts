@@ -58,4 +58,4 @@ export type PostRepositoryService = {
 }
 
 export const PostRepository =
-    Context.GenericTag<PostRepositoryService>("PostRepository")
+    Context.Service<PostRepositoryService>("PostRepository")

@@ -5,7 +5,7 @@ export type FrontendConfigService = {
 }
 
 export const FrontendConfig =
-    Context.GenericTag<FrontendConfigService>("FrontendConfig")
+    Context.Service<FrontendConfigService>("FrontendConfig")
 
 export const makeFrontendConfigLayer = (url: string) =>
     Layer.succeed(FrontendConfig, { url })

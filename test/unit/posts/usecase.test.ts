@@ -97,11 +97,11 @@ describe("Post use cases", () => {
             limit: 10,
         }, post.userId, null).pipe(
             Effect.provideService(PostRepository, repository),
-            Effect.either,
+            Effect.result,
             Effect.runPromise,
         )
 
-        expect(result._tag).toBe("Left")
+        expect(result._tag).toBe("Failure")
     })
 
     test("deletes through the owned-post capability", async () => {

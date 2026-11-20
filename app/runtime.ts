@@ -17,7 +17,7 @@ export type ApplicationResourcesService = {
 }
 
 export const ApplicationResources =
-    Context.GenericTag<ApplicationResourcesService>("ApplicationResources")
+    Context.Service<ApplicationResourcesService>("ApplicationResources")
 
 const acquireResources = Effect.acquireRelease(
     Effect.sync(() => {
@@ -40,7 +40,7 @@ const acquireResources = Effect.acquireRelease(
         }),
 )
 
-export const ApplicationLayer = Layer.unwrapScoped(
+export const ApplicationLayer = Layer.unwrap(
     acquireResources.pipe(
         Effect.map((resources) => {
             const resourceLayer = Layer.succeed(ApplicationResources, resources)
@@ -62,7 +62,7 @@ export const ApplicationLayer = Layer.unwrapScoped(
     ),
 )
 
-export type ApplicationRequirements = Layer.Layer.Success<
+export type ApplicationRequirements = Layer.Success<
     typeof ApplicationLayer
 >
 

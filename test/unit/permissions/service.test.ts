@@ -93,13 +93,13 @@ describe("PermissionService", () => {
                 PermissionRepository,
                 makeRepository(),
             ),
-            Effect.either,
+            Effect.result,
             Effect.runPromise,
         )
 
-        expect(result._tag).toBe("Left")
-        if (result._tag === "Left") {
-            expect(result.left.code).toBe(
+        expect(result._tag).toBe("Failure")
+        if (result._tag === "Failure") {
+            expect(result.failure.code).toBe(
                 ApplicationErrorCode.PERMISSION_NOT_FOUND,
             )
         }

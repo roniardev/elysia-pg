@@ -43,4 +43,4 @@ export type UserRepositoryService = {
 }
 
 export const UserRepository =
-    Context.GenericTag<UserRepositoryService>("UserRepository")
+    Context.Service<UserRepositoryService>("UserRepository")

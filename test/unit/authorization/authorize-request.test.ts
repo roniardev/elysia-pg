@@ -55,14 +55,14 @@ describe("Authorize request", () => {
                     return true
                 }),
             }),
-            Effect.either,
+            Effect.result,
             Effect.runPromise,
         )
 
-        expect(result._tag).toBe("Left")
+        expect(result._tag).toBe("Failure")
         expect(userLoaded).toBe(false)
-        if (result._tag === "Left") {
-            expect(result.left.code).toBe(ApplicationErrorCode.UNAUTHORIZED)
+        if (result._tag === "Failure") {
+            expect(result.failure.code).toBe(ApplicationErrorCode.UNAUTHORIZED)
         }
     })
 
@@ -72,7 +72,7 @@ describe("Authorize request", () => {
                 ...repository,
                 getActiveAuthorizationUser: () => Effect.succeed(false),
             }),
-            Effect.either,
+            Effect.result,
             Effect.runPromise,
         )
         const missingGrant = await authorizeRequestUsecase(request).pipe(
@@ -80,17 +80,17 @@ describe("Authorize request", () => {
                 ...repository,
                 getPermissionGrant: () => Effect.succeed(null),
             }),
-            Effect.either,
+            Effect.result,
             Effect.runPromise,
         )
 
-        if (invalidUser._tag === "Left") {
-            expect(invalidUser.left.code).toBe(
+        if (invalidUser._tag === "Failure") {
+            expect(invalidUser.failure.code).toBe(
                 ApplicationErrorCode.INVALID_USER,
             )
         }
-        if (missingGrant._tag === "Left") {
-            expect(missingGrant.left.code).toBe(
+        if (missingGrant._tag === "Failure") {
+            expect(missingGrant.failure.code).toBe(
                 ApplicationErrorCode.UNAUTHORIZED_PERMISSION,
             )
         }
