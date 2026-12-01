@@ -3,7 +3,7 @@ import { opentelemetry } from "@elysia/opentelemetry"
 import { serverTiming } from "@elysia/server-timing"
 import { openapi } from "@elysia/openapi"
 import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-proto"
-import { BatchSpanProcessor } from "@opentelemetry/sdk-trace-node"
+import { BatchSpanProcessor } from "@opentelemetry/sdk-trace"
 import { Elysia, InternalServerError, NotFound, ValidationError } from "elysia"
 import { compression } from "@/app/compression"
 import { config } from "@/app/config"
@@ -40,12 +40,12 @@ export const app = new Elysia({
     .use(
         opentelemetry({
             spanProcessors: [
-                new BatchSpanProcessor(
-                    new OTLPTraceExporter({
+                new BatchSpanProcessor({
+                    exporter: new OTLPTraceExporter({
                         url: config.OTLP_TRACE_ENDPOINT,
                         headers: otlpHeaders,
                     }),
-                ),
+                }),
             ],
         }),
     )
