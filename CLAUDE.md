@@ -6,8 +6,9 @@ live under `docs/architecture/`.
 
 ## Tech Stack
 
-Bun 1.4.x, TypeScript 5.8, Elysia 2.0.0-beta.14, Effect 3.22, Drizzle + PostgreSQL 18,
-ioredis, Verrou locks. Path alias `@/*` → repo root.
+Bun 1.4.x, TypeScript 6, Elysia 2.0.0-rc.x, Effect 4.x (`Context.Service`,
+`Effect.result`), Drizzle + PostgreSQL 18, ioredis, Verrou locks.
+Path alias `@/*` → repo root.
 
 ## Code Style
 
@@ -19,7 +20,7 @@ ioredis, Verrou locks. Path alias `@/*` → repo root.
 - Domain must not import `data/`, `delivery/`, `db`, Redis, config, email,
   tokens, `Bun.password`, or `ulid`
 
-ESLint 9 (`eslint.config.mjs`) plus Prettier (`.prettierrc`) enforce this.
+ESLint 10 (`eslint.config.mjs`) plus Prettier (`.prettierrc`) enforce this.
 
 ## Testing
 
